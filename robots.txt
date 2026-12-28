@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://vkozh.github.io/secret-of-the-old-map/sitemap.xml

@@ -1,0 +1,931 @@
+/* The Secret of the Old Map — styles.
+   Palette: forest greens for surfaces, parchment for the plan, earth browns, gold for the main action.
+   Fonts as in Captain Coordinates: Podkova (display) and Nunito (text). Spacing scale 4/8/12/16/24/32/48. */
+:root{
+ --f950:#0e1f16;--f900:#15291d;--f800:#1e3828;--f700:#2b4a35;--f600:#3f6449;--f300:#b5cfb8;--f50:#f3f7f0;
+ --parch:#f4e9cc;--parch2:#e9d9ae;--ink:#3b2a1a;--earth:#8a5a2b;--earth2:#5b3a1c;
+ --gold:#f2b544;--gold9:#3a2700;--clay:#b4432a;--ok:#6ccf7f;--ok9:#06371f;--okp:#164a2c;--nop:#5a2320;
+ --fs-xs:13px;--fs-sm:15px;--fs-md:17px;--fs-lg:21px;--fs-xl:26px;--fs-2xl:33px;
+ --disp:Podkova,Georgia,serif;--text:Nunito,system-ui,sans-serif;
+ /* spacing scale on a 4-px grid (Refactoring UI: pick from a fixed scale, more space between groups than inside them) */
+ --sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:24px;--sp-6:32px;--sp-7:48px;--sp-8:64px}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--f900);color:var(--f50);font-family:var(--text);font-size:var(--fs-md);line-height:1.5}
+button{font-family:inherit;font-size:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.app{min-height:100vh;display:flex;flex-direction:column}
+a{color:var(--gold)}
+
+/* top bar */
+.topbar{background:var(--f950);border-bottom:1px solid var(--f700)}
+.tbw{display:flex;gap:8px;align-items:center;justify-content:flex-end;padding:4px 12px;position:relative}
+.tbtn{background:none;border:1px solid var(--f600);color:var(--f300);border-radius:8px;padding:2px 10px;font-size:var(--fs-sm);min-height:32px}
+.tbtn:hover{color:var(--f50)}
+.snd{min-width:40px}
+.langsw{display:inline-flex;border:1px solid var(--f600);border-radius:8px;overflow:hidden}
+.langsw button{background:none;border:0;color:var(--f300);padding:2px 10px;font-weight:800;font-size:var(--fs-sm);min-height:32px}
+.langsw button.on{background:var(--gold);color:var(--gold9)}
+.rstpop{position:absolute;top:40px;right:12px;z-index:30;background:var(--f800);border:2px solid var(--gold);border-radius:12px;padding:12px 16px;max-width:340px;font-size:var(--fs-sm);box-shadow:0 8px 24px #0008}
+.rstpop button{margin:8px 8px 0 0;border-radius:8px;border:0;padding:6px 12px;font-weight:800}
+#rsty{background:var(--clay);color:#fff}#rstn{background:var(--f600);color:var(--f50)}
+
+/* header */
+header{background:var(--f950)}
+.hw{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:8px 16px 12px;flex-wrap:wrap}
+h1{margin:0;display:flex;align-items:center;gap:12px;line-height:1.05}
+.logo{height:104px;width:auto;display:block;margin:-6px 0}
+.gname{display:flex;flex-direction:column}.gname>span{font-family:var(--disp);font-weight:800;font-size:var(--fs-xl);color:var(--parch);letter-spacing:-.01em}
+h1 small{font-size:var(--fs-sm);color:var(--f300);font-weight:600;margin-top:4px}
+.stats{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.chip{display:flex;align-items:center;gap:8px;background:var(--f800);border:1px solid var(--f700);border-radius:12px;padding:4px 12px;min-height:40px}
+.chip>span:first-child{font-size:var(--fs-xs);color:var(--f300);text-transform:none}
+.chip b{font-family:var(--disp);font-size:var(--fs-lg);color:var(--parch)}
+.mp .bar{display:flex;gap:2px}.mp .bar i{width:7px;height:16px;border-radius:3px;background:var(--f700)}.mp .bar i.on{background:var(--ok)}
+.res{gap:12px}.rs{display:flex;align-items:center;gap:4px}.rs svg{width:26px;height:26px}.rs b{font-size:var(--fs-md)}
+.hbtn{border:0;border-radius:12px;padding:8px 16px;font-weight:800;background:var(--f700);color:var(--f50);min-height:40px}
+.hbtn.gold{background:var(--gold);color:var(--gold9)}
+.hbtn:hover{filter:brightness(1.1)}
+
+/* main layout: plan on the left, panel on the right */
+main{flex:1;display:flex;gap:0;min-height:0}
+.mapbox{position:relative;flex:1;min-width:0;height:calc(100vh - 128px);min-height:440px;background:#2a2116;overflow:hidden;touch-action:none}
+#map{width:100%;height:100%;display:block;user-select:none;-webkit-user-select:none}
+.side{width:420px;flex:none;background:var(--f800);border-left:1px solid var(--f700);height:calc(100vh - 128px);min-height:440px;display:flex}
+.card{flex:1;overflow-y:auto;padding:16px 24px;display:flex;flex-direction:column}
+@media (min-width:900px){.app{height:100vh;overflow:hidden}main{min-height:0}.mapbox,.side{height:auto;min-height:0}}
+footer{padding:8px 16px;font-size:var(--fs-xs);color:var(--f300);text-align:center;background:var(--f950)}
+
+/* plan overlays */
+.north{position:absolute;top:8px;right:8px;width:96px;height:96px;pointer-events:none;filter:drop-shadow(0 3px 6px #0006)}.north svg{width:100%;height:100%}
+.scalebar{--tile:48px;position:absolute;top:12px;left:12px;background:#f4e9ccee;border:2px solid var(--earth);border-radius:8px;padding:4px 40px 4px 14px;color:var(--ink);pointer-events:none}
+.sbar{display:flex;height:8px;border:1.5px solid var(--ink)}.sbar i{width:var(--tile);background:var(--ink)}.sbar i:nth-child(2){background:#fff}
+.snum{display:flex;font-size:var(--fs-xs);font-weight:700;position:relative;height:18px;width:calc(var(--tile) * 3)}
+.snum span{position:absolute;transform:translateX(-50%)}.snum span:nth-child(2){left:33.33%}.snum span:nth-child(3){left:66.66%}.snum span:nth-child(4){left:100%;white-space:nowrap;transform:translateX(-30%)}.snum span:first-child{left:0}
+.scalebar small{display:block;font-size:var(--fs-xs);font-style:italic}
+.zoom{position:absolute;right:12px;top:112px;display:flex;flex-direction:column;gap:4px}
+.zoom button{width:36px;height:36px;border-radius:8px;border:2px solid var(--earth);background:var(--parch);color:var(--ink);font-weight:800;font-size:18px}
+/* compass rose */
+.rose{position:absolute;left:16px;bottom:16px;width:176px;height:176px;border-radius:50%;background:radial-gradient(circle,#1e3828f0 58%,#15291df0 60%);border:3px solid var(--gold);box-shadow:0 6px 18px #0007}
+
+
+
+
+
+
+
+
+
+
+.night{position:absolute;right:16px;bottom:16px;border:0;border-radius:14px;background:var(--clay);color:#fff;font-weight:800;padding:12px 16px;min-height:48px;box-shadow:0 6px 18px #0007}
+.night.pulse,.pulse{animation:pulse 1s ease 3}
+@keyframes pulse{50%{transform:scale(1.12);box-shadow:0 0 0 8px #f2b54466}}
+.toast{position:absolute;left:50%;top:12px;transform:translateX(-50%);width:max-content;max-width:min(520px,calc(100% - 520px));background:var(--f950);border:2px solid var(--gold);border-radius:12px;padding:8px 16px;font-size:var(--fs-sm);box-shadow:0 8px 24px #0008;z-index:5}
+.toast svg{width:24px;height:24px;vertical-align:middle}
+.toast.show{animation:tin .25s ease}
+@keyframes tin{from{opacity:0;transform:translate(-50%,-8px)}}
+.nightfx{position:absolute;inset:0;background:#0b1630 url(../img/ui/night.jpg) center/cover;opacity:0;display:flex;align-items:flex-start;justify-content:center;pointer-events:none;z-index:4}
+.nightfx span{font-family:var(--disp);font-weight:800;font-size:44px;color:#ffe27a;text-shadow:0 2px 12px #000;margin-top:4%}
+.nightfx.go{animation:nfx 2.8s ease}
+@keyframes nfx{0%{opacity:0}25%,75%{opacity:1}100%{opacity:0}}
+.bob{animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-4px)}}
+.ping{animation:bob 1.2s ease-in-out infinite}
+
+/* panel content */
+.card h2{font-family:var(--disp);font-size:var(--fs-xl);line-height:1.2;margin:0;color:var(--gold);letter-spacing:-.01em}
+.card h3{font-family:var(--disp);font-size:var(--fs-md);margin:0 0 4px;color:var(--gold)}
+.card p{margin:0 0 8px}
+.goal,.here,.tinfo{background:var(--f900);border:1px solid var(--f700);border-radius:12px;padding:12px 16px;margin-bottom:12px}
+.goal{border-color:var(--gold)}
+.tip{color:var(--f300);font-size:var(--fs-sm)}
+.mini{display:flex;gap:12px;align-items:center;font-size:var(--fs-sm);color:var(--f300)}.mini svg{flex:none;border-radius:4px}
+.who{display:flex;gap:12px;align-items:center}
+.por{width:64px;height:64px;flex:none;border-radius:50%;overflow:hidden}.por svg,.por img{width:100%;height:100%;display:block;object-fit:cover}
+.who b{display:block;font-family:var(--disp);font-size:var(--fs-lg);line-height:1.1}.who small{color:var(--f300);font-size:var(--fs-sm)}
+.lhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+.where{font-size:var(--fs-xs);color:var(--f300);text-align:right}
+.ttl{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}.ttl span{font-size:var(--fs-sm);color:var(--f300);white-space:nowrap}
+.ltext b{color:var(--gold)}
+.vis{margin:12px 0}
+svg.dg{width:100%;height:auto;display:block;border-radius:8px}
+svg.dg.plan{border:2px solid var(--earth);background:var(--parch)}
+.tfoot{margin-top:auto;padding-top:12px;position:sticky;bottom:-16px;background:var(--f800);padding-bottom:16px;margin-bottom:-16px}
+.row1{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.dots{display:flex;gap:6px}.dots i{width:10px;height:10px;border-radius:50%;background:var(--f600)}.dots i.on{background:var(--gold)}
+.lnk{background:none;border:0;color:var(--f300);text-decoration:underline;font-size:var(--fs-sm);padding:4px}
+.row2{display:flex;gap:8px}.row2 .btn{flex:1}
+.btn{border:0;border-radius:12px;background:var(--gold);color:var(--gold9);font-weight:800;padding:12px 16px;min-height:48px}
+.btn:hover:not(:disabled){filter:brightness(1.08)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.ghost{background:none;border:2px solid var(--f600);color:var(--f50)}
+.btn.sm{padding:6px 12px;min-height:36px;font-size:var(--fs-sm)}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.tgrid figure{margin:0;text-align:center;font-size:var(--fs-xs);color:var(--f300)}.tgrid svg{display:block;margin:0 auto 4px;border-radius:6px}
+.kinds{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}.kinds h4{margin:0 0 4px;font-family:var(--disp);color:var(--parch)}.kinds svg{border-radius:6px;margin:2px}.kinds p{font-size:var(--fs-xs);color:var(--f300)}
+.costs{display:flex;flex-direction:column;gap:6px}.costs div{display:flex;align-items:center;gap:12px;background:var(--f900);border-radius:8px;padding:4px 8px}.costs span{flex:1;font-size:var(--fs-sm)}.costs b{color:var(--gold);letter-spacing:2px;white-space:nowrap}.costs svg{flex:none;border-radius:4px}
+.qsym{text-align:center}.qsym svg{border-radius:8px}
+.bigpor{width:160px;margin:0 auto}
+.namebox{background:var(--f900);border:1px solid var(--f700);border-radius:12px;padding:12px 16px}
+.namebox label{font-weight:800;display:block;margin-bottom:4px}
+.namebox input{width:100%;font:inherit;padding:8px 12px;border-radius:8px;border:2px solid var(--f600);background:var(--parch);color:var(--ink)}
+.avs{display:flex;gap:8px;margin-top:8px}.avs button{flex:1;background:var(--f800);border:2px solid var(--f600);border-radius:12px;color:var(--f50);padding:8px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:var(--fs-sm)}
+.avs button svg{width:64px;height:64px}.avs button.on{border-color:var(--gold);background:var(--f700)}
+/* quiz */
+.prog{height:8px;background:var(--f700);border-radius:4px;margin-bottom:12px;overflow:hidden}.prog i{display:block;height:100%;background:var(--ok)}
+h2.q{font-size:var(--fs-lg);color:var(--f50)}
+.opts{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.opt{background:#fbf3de;color:var(--f900);border:2px solid transparent;border-radius:12px;padding:12px 16px;text-align:left;font-weight:700;min-height:48px}
+.opt:hover:not(:disabled){border-color:var(--gold)}
+.opts.imgs{flex-direction:row;flex-wrap:wrap}.opts.imgs .opt{flex:1;min-width:84px;display:flex;justify-content:center;padding:8px}
+.opt.right{background:var(--ok);color:var(--ok9)}.opt.wrong{background:#e9b1a5;color:var(--f900)}
+.opt:disabled{cursor:default}
+.fb{margin-top:12px;border-radius:12px;padding:12px 16px}.fb.ok{background:var(--okp)}.fb.no{background:var(--nop)}
+.fb b{font-family:var(--disp);font-size:var(--fs-lg)}.fb .btn{width:100%;margin-top:4px}
+
+/* modal */
+.modal{position:fixed;inset:0;background:#0009;z-index:50;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal[hidden]{display:none}
+.mbox{position:relative;background:var(--f800);border:3px solid var(--earth);border-radius:16px;padding:24px;max-width:560px;width:100%;max-height:calc(100vh - 32px);overflow-y:auto;box-shadow:0 16px 48px #000a}
+.mbox h2{font-family:var(--disp);font-size:var(--fs-xl);color:var(--gold);margin:0 0 8px}
+.mbox h3{font-family:var(--disp);color:var(--parch);margin:16px 0 8px}
+.mx{position:absolute;top:8px;right:8px;background:none;border:0;color:var(--f300);font-size:22px;width:40px;height:40px}
+.reward{text-align:center}.reward .btn{min-width:160px;margin-top:12px}
+.stamp.big{width:140px;margin:0 auto 8px;animation:stampin .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes stampin{from{transform:scale(2.2) rotate(-20deg);opacity:0}}
+.gets{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;margin:8px 0}.gets span{display:flex;align-items:center;gap:4px;font-weight:800}.gets svg{width:30px;height:30px}
+.note{background:var(--f900);border-radius:12px;padding:8px 12px;color:var(--parch)}
+.inv{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.inv div{display:flex;align-items:center;gap:8px;background:var(--f900);border-radius:12px;padding:8px 12px}.inv svg{width:32px;height:32px}.inv span{flex:1}.inv b{font-family:var(--disp);font-size:var(--fs-lg)}
+.tools{display:flex;flex-direction:column;gap:8px}.tool{display:flex;gap:12px;align-items:center;background:var(--f900);border:1px solid var(--f700);border-radius:12px;padding:12px}.tool>div{flex:1}.tool p{margin:2px 0;font-size:var(--fs-sm);color:var(--f300)}
+.tool small{display:flex;align-items:center;gap:4px;font-size:var(--fs-xs)}.tool small svg{width:20px;height:20px}
+.tool.have{border-color:var(--ok)}.tool.soon{opacity:.6}.got{font-weight:800;color:var(--ok)}
+.stamps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.stamps figure{margin:0;text-align:center;font-size:var(--fs-xs)}.stamps svg{width:100%;max-width:90px}.stamps figure.empty{color:var(--f300)}
+.pieces{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+
+.pc{width:180px;margin:0 auto}
+.stars{font-size:44px;letter-spacing:8px;color:var(--f600)}.stars .on{color:var(--gold)}
+.next{background:var(--f900);border-radius:12px;padding:8px 16px;margin-top:12px;text-align:left}
+.mbtns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+
+/* phones and narrow screens: plan on top, panel below */
+@media (max-width:899px){
+ main{flex-direction:column}
+ .toast{top:auto;bottom:72px;max-width:calc(100% - 32px)}
+ .mapbox{height:58vh;min-height:360px}
+ .side{width:auto;height:auto;min-height:0;border-left:0;border-top:1px solid var(--f700)}
+ .card{overflow:visible;padding:16px}
+ .tfoot{position:static;margin-bottom:0;padding-bottom:0}
+ .hw{padding:8px 12px}
+ .logo{height:58px}
+ .gname>span{font-size:var(--fs-lg)}
+ .stats{gap:6px}
+ .chip{padding:2px 8px;min-height:36px}
+ .dist{display:none}
+ .mp .bar{display:none}
+}
+@media (max-width:520px){
+ .rose{left:8px;bottom:8px}
+ 
+ 
+ 
+ .night{right:8px;bottom:8px;padding:8px 12px;font-size:var(--fs-sm)}
+ .hbtn{padding:6px 10px;font-size:var(--fs-sm)}
+ .chip b{font-size:var(--fs-md)}
+ .res{gap:6px}.rs svg{width:22px;height:22px}
+ .scalebar{padding:2px 36px 2px 10px}
+ .north{width:72px;height:72px}.zoom{top:84px}
+ .toast{max-width:calc(100% - 24px);bottom:64px}
+ .tbtn{padding:2px 8px}
+}
+
+/* illustrations */
+.pimg{width:100%;height:100%;display:block;object-fit:cover}
+.avs button img{width:64px;height:64px}
+.bigpor img{width:100%}
+.simg{width:100%;display:block}
+.stamps figure img{width:100%;max-width:90px;margin:0 auto}.stamps figure.empty img{filter:grayscale(1);opacity:.3}
+.ticon{width:48px;height:48px;flex:none}
+.winpics{display:flex;align-items:flex-end;justify-content:center;gap:8px}.cheer{height:150px}.winpics .pc{margin:0}
+.mp .bar i.bonus.on{background:var(--gold)}
+.fire h2{margin-top:12px}.fire p{line-height:1.55}
+/* campfire: the night picture covers the whole map, the story panel sits on top of it */
+.nightfx.stay{opacity:1}.nightfx.out{opacity:0;transition:opacity .6s}
+.firebox{position:absolute;inset:0;z-index:6;display:flex;align-items:flex-start;justify-content:flex-start;padding:16px;overflow-y:auto}
+.firebox[hidden]{display:none}
+/* only the story card is darkened, the forest picture stays bright */
+.firepanel{position:relative;width:100%;max-width:430px;font-size:var(--fs-sm);max-height:100%;overflow-y:auto;background:#0e1f16cc;border:2px solid #c9742499;border-radius:16px;padding:14px 20px;box-shadow:0 8px 28px #0007;backdrop-filter:blur(3px)}
+.firepanel .mx{color:#fff;top:6px;right:6px}
+.firetop{margin:0 32px 8px 0!important;font-family:var(--disp);font-weight:800;font-size:var(--fs-md);color:#ffe27a}
+@media (max-width:520px){.firebox{padding:8px}.firepanel{padding:12px 14px}}
+.fire .who{margin-bottom:4px}.fqh{color:var(--f50)!important;font-family:var(--disp);font-size:var(--fs-lg)}
+.fire .mbtns{margin-top:16px}
+svg.bigsign{width:100%;max-width:520px;height:auto;margin:8px auto;display:block}
+.btn.gold2{margin-bottom:8px}
+
+/* step buttons around the explorer (on the plan): soft, so they don't shout over the map */
+.rg{cursor:pointer;outline:none}
+.rg circle{fill:#fbf3de;fill-opacity:.72;stroke:#8a5a2b;stroke-opacity:.75;stroke-width:1.5}
+.rg.n circle{stroke:#c8432a;stroke-opacity:.7;stroke-width:2}
+.rg text{text-anchor:middle;pointer-events:none}
+.rg text.l{font:700 13px Podkova,Georgia,serif;fill:#5b3a1c;fill-opacity:.9}.rg.n text.l{fill:#b4432a}
+.rg text.c{font:700 10px Nunito,sans-serif;fill:#3f6b3a;fill-opacity:.9}
+.rg:hover circle,.rg:focus-visible circle{fill:#f2b544;fill-opacity:.95;stroke:#5b3a1c;stroke-opacity:1}
+.rg:focus-visible circle{stroke:#c8432a;stroke-width:3}
+.rg.dear circle{stroke:#b4432a;stroke-dasharray:4 3}.rg.dear text.c{fill:#b4432a}
+.rg.no{opacity:.4;cursor:default}.rg.no circle{fill:#e0d6bc}.rg.no text.c{fill:#8b3a2a}
+.rg.no:hover circle{fill:#e0d6bc;stroke:#8a5a2b;stroke-opacity:.75}
+/* the energy counter */
+.rose,.rose:is(*){width:auto;height:auto;border-radius:14px;background:#15291df0;padding:6px 16px;display:flex;align-items:baseline;gap:6px;left:16px;bottom:16px}
+.rose b{font-family:var(--disp);font-size:28px;color:var(--ok);line-height:1}.rose small{color:var(--f300);font-size:var(--fs-sm)}
+
+.firepanel h2{font-size:var(--fs-lg);margin:6px 0 4px}.firepanel p{line-height:1.45;margin:0 0 6px}
+.firepanel .por{width:48px;height:48px}.firepanel .who b{font-size:var(--fs-md)}
+.firepanel .mbtns{margin-top:10px}.firepanel .btn{min-height:42px;padding:8px 12px;font-size:var(--fs-sm)}
+.firepanel .opt{min-height:40px;padding:8px 12px}
+@media (max-width:899px){.firebox{justify-content:center}.firepanel{max-width:600px}}
+
+/* with a mouse, the step buttons appear when the pointer is near the explorer; on touch screens they are on (tap the explorer to hide) */
+.rhit{fill:transparent;pointer-events:all}
+@media (hover:hover){#ring .rg{opacity:0;transition:opacity .2s}#ring:hover .rg,#ring:focus-within .rg{opacity:1}#ring:hover .rg.no,#ring:focus-within .rg.no{opacity:.4}}
+#ring.off .rg{display:none}
+
+/* bottom-left corner: the legend above the energy counter */
+.corner{position:absolute;left:16px;bottom:16px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;max-height:calc(100% - 140px);z-index:3}
+.corner .rose{position:static}
+.legend{background:#f4e9ccf2;border:2px solid var(--earth);border-radius:12px;color:var(--ink);box-shadow:0 4px 14px #0005;display:flex;flex-direction:column;min-height:0;max-height:100%}
+.legbtn{display:flex;align-items:center;gap:8px;background:none;border:0;color:var(--ink);font-family:var(--disp);font-weight:800;font-size:var(--fs-md);padding:6px 12px;min-height:40px}
+.legbtn svg{border-radius:4px}.legbtn b{color:var(--earth)}
+.legbody{overflow-y:auto;padding:0 12px 10px;min-height:0}
+.legbody h4{margin:0 0 6px;font-size:var(--fs-xs);color:var(--earth2);font-family:var(--text)}
+.legbody ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px}
+.legbody li{display:flex;align-items:center;gap:6px;font-size:var(--fs-xs);line-height:1.2}.legbody li svg{flex:none;border-radius:3px}
+.legend.open{width:min(380px,calc(100vw - 48px))}
+@media (max-width:520px){.corner{left:8px;bottom:8px;max-height:calc(100% - 110px)}.legbody ul{grid-template-columns:minmax(0,1fr)}.legend.open{width:200px}}
+.legbody h4.leg2{margin-top:10px}
+
+/* compact header: logo, title and all counters on one row on laptop screens */
+.hw{gap:12px;padding:6px 16px 8px;flex-wrap:nowrap}
+.logo{height:80px;margin:-4px 0}
+.gname>span{font-size:var(--fs-lg)}
+.gname small{max-width:250px;line-height:1.3}
+.stats{gap:6px;flex-wrap:nowrap}
+.chip{gap:6px;padding:4px 10px;min-height:40px}
+.chip b{font-size:var(--fs-md)}
+.mp .bar{gap:1.5px}.mp .bar i{width:5px;height:14px}
+.res{gap:8px}.rs svg{width:22px;height:22px}.rs b{font-size:var(--fs-sm)}
+.hbtn{padding:8px 12px;font-size:var(--fs-sm)}
+@media (max-width:1279px){.hw{flex-wrap:wrap}.stats{flex-wrap:wrap;width:100%}}
+h1{min-width:0;flex-shrink:1}.gname{min-width:0}.stats{flex-shrink:0}
+@media (max-width:1279px){.stats{flex-shrink:1}}
+
+/* the ruler button and the ruler line */
+.rulerbtn{display:flex;align-items:center;gap:6px;background:#f4e9ccf2;border:2px solid var(--earth);border-radius:12px;color:var(--ink);font-family:var(--disp);font-weight:800;padding:4px 12px;min-height:40px;box-shadow:0 4px 14px #0005}
+.rulerbtn[hidden]{display:none}.rulerbtn svg{width:28px;height:28px}
+.rulerbtn.on{background:var(--gold);border-color:var(--clay)}
+.toolpic{display:inline-block;width:32px;height:32px;vertical-align:middle;margin-right:6px}.toolpic svg{width:100%;height:100%}
+.simg svg{width:100%;display:block}
+.sc3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}.sc3>div{background:var(--f900);border-radius:12px;padding:10px 8px}
+.sc3 h4{margin:0 0 6px;font-family:var(--disp);color:var(--f300);font-size:var(--fs-sm)}.sc3 b{font-family:var(--disp);font-size:var(--fs-lg);color:var(--gold)}.sc3 svg{width:100%}
+.qtools{display:flex;justify-content:flex-end;margin:-6px 0 2px}.qtools .lnk{font-size:var(--fs-sm)}
+.btn.backq{width:100%;margin-top:8px}
+.trust{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.trust>div{background:var(--f900);border-radius:12px;padding:10px 12px}.trust>div:first-child{border:2px solid var(--ok)}.trust>div:last-child{border:2px solid var(--clay)}.trust h4{margin:0 0 6px;font-family:var(--disp)}.trust p{margin:0 0 4px;font-size:var(--fs-sm)}
+.corner .rose{display:none} /* energy is shown in the header */
+@media (max-width:520px){.gname small{display:none}.logo{height:52px}.gname>span{font-size:var(--fs-md);line-height:1.2}h1{gap:8px}}
+.trust p::first-letter{text-transform:uppercase}
+/* campfire card: in the middle of the night picture */
+.firebox{align-items:center;justify-content:center}.firepanel{max-width:480px}
+@media (max-width:899px){.firebox{align-items:flex-start}}
+/* lessons as speech bubbles from the character */
+.ltext.bubble{position:relative;background:#f4e9cc;color:#2b1d12;border-radius:16px;padding:12px 16px;margin:4px 0 4px;box-shadow:0 3px 0 #c9a45f}
+.ltext.bubble::before{content:"";position:absolute;left:22px;top:-12px;border:12px solid transparent;border-top:0;border-bottom-color:#f4e9cc}
+.ltext.bubble b{color:#a5381f}
+/* interactive tasks */
+.widget{margin-top:8px}
+svg.tapplan{cursor:pointer;touch-action:manipulation}
+.tapnote{margin-top:4px}
+.match{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px}
+.mcol{display:flex;flex-direction:column;gap:6px}
+.mitem{border:2px solid transparent;border-radius:12px;background:#fbf3de;color:var(--f900);font-weight:800;min-height:48px;padding:4px 12px;text-align:left}
+.msym{padding:3px;display:flex;justify-content:center}.msym svg{border-radius:8px}
+.mitem.sel{border-color:var(--gold);box-shadow:0 0 0 3px #f2b54466}
+.mitem.ok{background:var(--ok);color:var(--ok9);opacity:.8}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.cgame svg,.sgame svg{width:min(260px,100%);display:block;margin:0 auto;touch-action:none}
+.cbtns{display:flex;gap:8px;justify-content:center;margin:8px 0}.cbtns .btn{min-width:56px}
+.srow{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:var(--fs-sm);color:var(--f300)}.srow input{flex:1;accent-color:var(--gold);height:32px}
+.sclock{text-align:center;font-family:var(--disp);font-size:var(--fs-xl);color:var(--gold);margin:0}
+.sgame .btn{width:100%}
+.stgame svg{width:100%;display:block;border-radius:10px}
+/* secret notes */
+.secret{background:#f4e9cc;color:#2b1d12;border:2px dashed #8a5a2b;border-radius:12px;padding:10px 14px;margin:12px 0;text-align:left;font-family:Georgia,serif;font-style:italic}
+.secret b{font-family:var(--disp);font-style:normal;color:#a5381f;display:block;margin-bottom:4px}.secret p{margin:0 0 4px}.secret small{font-style:normal;font-family:var(--text);color:#6b4423}
+.secret.done{opacity:.7}.notes{display:flex;flex-direction:column}
+.chestpic{width:120px;margin:0 auto}
+/* classic textbook plan for "find the symbol" tasks */
+svg.classic{cursor:pointer;touch-action:manipulation;border-radius:10px}
+svg.classic .ck{cursor:pointer}
+/* matching game: every row the same height, so symbols and names line up */
+.match{grid-template-columns:76px minmax(0,1fr);gap:10px;align-items:start}
+.mcol{gap:8px}
+.mitem{height:76px;min-height:0;position:relative;display:flex;align-items:center;font-size:var(--fs-md,1.05rem);line-height:1.2;border:3px solid transparent;transition:transform .12s,border-color .12s}
+.mitem.msym{width:76px;padding:4px;justify-content:center}
+.mitem.msym svg{width:62px;height:62px}
+.mitem:not(:disabled):hover{transform:translateY(-1px);border-color:#e7cf96}
+.mitem.sel{border-color:var(--gold);box-shadow:0 0 0 4px #f2b54455;transform:scale(1.03)}
+.mitem.ok{opacity:1;background:#fbf3de;color:var(--f900);border-color:var(--pc)}
+.mitem.ok::after{content:attr(data-n);position:absolute;top:-8px;right:-8px;width:24px;height:24px;border-radius:50%;background:var(--pc);color:#fff;font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px #0006}
+.match{padding:10px 10px 4px 2px}
+/* the "!" over a new place floats up and down (the animation sits on an inner layer, so the marker keeps its spot) */
+.ping{animation:float 1.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@media (prefers-reduced-motion:reduce){.ping{animation:none}}
+/* the old plan in five pieces, under the header (like the islands in Captain Coordinates) */
+.strip{display:flex;align-items:stretch;gap:6px;padding:0 16px 10px;overflow-x:auto;scrollbar-width:none}
+.strip::-webkit-scrollbar{display:none}
+
+.sp{flex:1 1 0;min-width:96px;display:grid;grid-template-columns:26px 1fr;grid-template-rows:auto auto;column-gap:6px;align-items:center;text-align:left;
+ background:var(--f800);border:2px dashed var(--f700);color:var(--f300);border-radius:10px 14px 9px 13px;padding:4px 10px 4px 6px;cursor:pointer;position:relative;
+ clip-path:polygon(0 6%,22% 0,48% 7%,74% 0,100% 5%,98% 50%,100% 95%,70% 100%,40% 94%,16% 100%,0 94%,2% 50%)}
+.sp svg{grid-row:1/3;width:26px;height:26px;opacity:.55}
+.spn{font-weight:800;font-size:var(--fs-xs);line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.spd{display:flex;gap:3px}.spd i{width:9px;height:9px;border-radius:50%;background:var(--f700)}.spd i.on{background:var(--gold)}
+.spd.soonx{font-size:11px;color:var(--f300);opacity:.8}
+.sp.part{border-style:solid;border-color:#7a6a3e;color:var(--parch)}.sp.part svg{opacity:.9}
+.sp.got{background:#e9d6a4;border:2px solid #8a5a2b;color:#3b2a1a}.sp.got svg{opacity:1}.sp.got .spd i{background:#8a5a2b}
+.spok{position:absolute;top:2px;right:6px;font-weight:800;color:#2e8b57}
+.sp.soon{opacity:.6}
+.sp:hover{filter:brightness(1.12)}
+
+.thl{list-style:none;padding:0;margin:8px auto;display:inline-block;text-align:left}.thl li{padding:3px 0;color:var(--f300)}.thl li.on{color:var(--ok);font-weight:700}
+@media (max-width:700px){.strip{padding:0 8px 8px;gap:4px}.sp{min-width:74px;grid-template-columns:20px 1fr;padding:3px 6px 3px 4px}.sp svg{width:20px;height:20px}.spn{font-size:11px}}
+/* auto-walk */
+.gobtn{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);border:0;border-radius:14px;background:var(--gold);color:#3b2a1a;font-weight:800;padding:10px 18px;min-height:48px;box-shadow:0 6px 18px #0007;white-space:nowrap;cursor:pointer}
+.gobtn:hover{filter:brightness(1.08)}
+.rt{background:#fbf3de1a;border-left:3px solid var(--gold);padding:4px 8px;border-radius:6px}
+@media (max-width:700px){.gobtn{bottom:64px;padding:8px 14px;min-height:42px;font-size:var(--fs-sm)}}
+@media (max-width:700px){.sp{min-width:0;grid-template-columns:1fr;justify-items:center;padding:4px 2px;row-gap:3px}.sp .spn{display:none}.sp svg{grid-row:auto;width:24px;height:24px}.spd.soonx{font-size:10px}.spok{top:0;right:4px}}
+/* surprises on the way */
+.twk{animation:twk 1.8s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes twk{0%,100%{transform:scale(.75) rotate(0);opacity:.75}50%{transform:scale(1.15) rotate(20deg);opacity:1}}
+@media (prefers-reduced-motion:reduce){.twk{animation:none}}
+.ev .dg{max-width:340px;margin:6px auto;display:block}
+
+.evo{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.mini2{font-size:var(--fs-sm);color:var(--f300)}
+/* the night hub */
+.fcards{display:flex;flex-direction:column;gap:8px;margin:8px 0}
+.fcard{display:flex;align-items:center;gap:12px;text-align:left;background:#f4e9cc;color:#2b1d12;border:2px solid #c97424;border-radius:14px;padding:10px 12px;cursor:pointer;position:relative}
+.fcard:hover:not(:disabled){filter:brightness(1.06);transform:translateY(-1px)}
+.fcard .fico{font-size:28px;line-height:1}
+.fcard b{display:block;font-family:var(--disp);font-size:var(--fs-md)}.fcard small{display:block;color:#6b4423;font-size:var(--fs-xs)}
+.fcard.done{opacity:.6;cursor:default}.fok{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:22px;font-weight:800;color:#2e8b57}
+.fgain{color:#ffe27a;font-weight:800;margin:0 0 4px}
+
+
+
+.firepanel .mbtns .btn{width:100%}
+/* the star game */
+.skyg{display:grid;grid-template-columns:90px 1fr;gap:10px;align-items:start}
+.skyref small{display:block;color:#ffe27a;font-size:11px;margin-bottom:2px}.skyref svg,.skymini{width:100%;display:block;border-radius:8px}
+svg.sky{width:100%;display:block;border-radius:10px;touch-action:manipulation}
+.sky .star{cursor:pointer}.sky .star .sd{transition:r .15s}
+.sky .star.on .sd{r:9;fill:#ffe27a;filter:drop-shadow(0 0 6px #ffe27a)}
+.sky .star.no .sd{animation:starno .4s}
+@keyframes starno{50%{fill:#ff6b5a;r:9}}
+.sky.done .sd{fill:#ffe27a}
+.skytip{color:var(--f300)!important;margin-top:6px!important}
+@media (max-width:520px){.skyg{grid-template-columns:1fr}.skyref{width:110px}}
+/* the star atlas in the notebook */
+.atlas{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin-bottom:12px}
+.atlas figure{margin:0;text-align:center}.atlas figcaption{font-size:var(--fs-xs);margin-top:4px}
+
+
+/* change the name from the notebook */
+.nbedit{background:none;border:0;padding:4px 6px;margin-left:-6px;border-radius:8px;font:inherit;font-family:var(--disp);font-size:var(--fs-md);color:var(--parch);cursor:pointer}
+.nbedit span{display:inline-block;color:var(--gold);transition:transform .15s}
+.nbedit:hover{background:#ffffff14}.nbedit:hover span{transform:rotate(-15deg)}
+#nbname{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
+#nbin{flex:1;min-width:160px;max-width:280px;font:inherit;font-size:var(--fs-md);padding:8px 12px;border-radius:10px;border:2px solid var(--gold);background:#fbf3de;color:#2b1d12}
+.nbempty{color:var(--f300);font-style:italic;margin:4px 0 14px;font-size:var(--fs-sm)}
+/* the lesson card, big in the middle of the screen */
+.bigbtn{display:inline-flex;align-items:center;gap:6px;flex:none;margin-left:auto;border:2px solid var(--f700);background:var(--f900,#14251b);color:var(--parch);border-radius:10px;padding:5px 10px;font-weight:800;font-size:var(--fs-xs);cursor:pointer}
+.bigbtn:hover{border-color:var(--gold);color:var(--gold)}
+.card>.bigbtn{align-self:flex-end;margin-bottom:6px}
+.bigbox{position:fixed;inset:0;z-index:45;background:#000a;display:flex;align-items:center;justify-content:center;padding:24px}
+.bigbox[hidden]{display:none}
+.bigwrap{position:relative;width:min(960px,100%);max-height:100%;display:flex;background:var(--f800);border:2px solid #8a5a2b;border-radius:18px;box-shadow:0 20px 60px #000b}
+.bigwrap .card{overflow-y:auto;max-height:calc(100vh - 52px);padding:24px 36px;font-size:1.12em}
+.bigwrap .card .vis svg.dg,.bigwrap .card .widget svg{max-height:62vh}
+.bigx{position:absolute;top:-14px;right:-14px;width:40px;height:40px;border-radius:50%;border:2px solid #8a5a2b;background:var(--f800);color:var(--parch);font-size:18px;cursor:pointer;z-index:2}
+.bigx:hover{color:var(--gold)}
+@media (max-width:700px){.bigbox{padding:8px}.bigwrap .card{padding:16px;max-height:calc(100vh - 20px);font-size:1em}.bigx{top:4px;right:4px}.bigbtn span{display:none}}
+@media (max-width:700px){.bigx{display:none}}
+.lhead .who b{white-space:nowrap}
+/* the place of the lesson sits in the top-right corner of the card */
+.lhead .where{align-self:flex-start;margin-left:auto;padding-top:4px}
+/* "Big" lives at the bottom, next to "Skip the lesson" / "Read the lesson again" */
+.row1 .bigbtn{margin-left:auto;margin-right:10px}
+.qtools{align-items:center;gap:10px}
+.bigbtn{background:none;border:1.5px solid var(--f600,#3d5a46);padding:4px 10px;border-radius:8px}
+@media (max-width:700px){.row1 .bigbtn span,.qtools .bigbtn span{display:inline}}
+/* on phones the close button sits just above the big window */
+@media (max-width:700px){.bigbox{padding:56px 8px 8px}.bigwrap .card{max-height:calc(100vh - 66px)}.bigx{display:block;top:-48px;right:0}}
+/* "Skip the lesson" and "Read the lesson again" look like the "Big" button: small outlined buttons */
+.row1 .lnk,.qtools .lnk{display:inline-flex;align-items:center;gap:6px;text-decoration:none;border:1.5px solid var(--f600,#3d5a46);border-radius:8px;padding:4px 10px;color:var(--parch);font-weight:800;font-size:var(--fs-xs);line-height:1.4;cursor:pointer}
+.row1 .lnk:hover,.qtools .lnk:hover{border-color:var(--gold);color:var(--gold)}
+.row1 .bigbtn,.qtools .bigbtn{line-height:1.4;min-height:0}
+/* the big window has a minimum height, so short steps don't make it jump; a longer step can make it taller (up to the screen) */
+.bigwrap{min-height:min(720px,calc(100vh - 48px))}
+.bigwrap .card{min-height:min(720px,calc(100vh - 52px));box-sizing:border-box}
+@media (max-width:700px){.bigwrap,.bigwrap .card{min-height:calc(100vh - 66px)}}
+/* in the big window a picture never grows taller than the free space, so the buttons don't cover it */
+.bigwrap .card .vis svg.dg{max-height:calc(100vh - 470px);width:auto;max-width:100%;margin:0 auto;display:block}
+@media (max-width:700px){.bigwrap .card .vis svg.dg{max-height:none;width:100%}}
+/* "Where you are": a picture of the place next to its name */
+.here .hp{display:flex;gap:12px;align-items:center;margin-bottom:8px}
+.here .hp p{margin:0}
+.here .hpic{flex:none;width:72px;height:72px;border-radius:12px;overflow:hidden;box-shadow:0 2px 6px #0005}
+.here .hpic svg{display:block;width:72px;height:72px}
+/* the big window: symbols, symbol grids and answer pictures grow with the space */
+.bigwrap .tgrid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:18px}
+.bigwrap .tgrid svg{width:110px;height:110px;border-radius:10px}
+.bigwrap .tgrid figure{font-size:var(--fs-sm)}
+.bigwrap .kinds svg{width:84px;height:84px}.bigwrap .kinds h4{font-size:var(--fs-md)}.bigwrap .kinds p{font-size:var(--fs-sm)}
+.bigwrap .costs div{padding:8px 12px}.bigwrap .costs svg{width:64px;height:64px}.bigwrap .costs span{font-size:var(--fs-md)}
+.bigwrap .qsym svg{width:150px;height:150px}
+.bigwrap .opts.imgs .opt svg{width:110px;height:110px}
+.bigwrap .opt{font-size:var(--fs-md);min-height:56px}
+.bigwrap .ltext.bubble{font-size:1.08em}
+@media (max-width:700px){.bigwrap .tgrid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:12px}.bigwrap .tgrid svg{width:88px;height:88px}.bigwrap .qsym svg{width:120px;height:120px}.bigwrap .opts.imgs .opt svg{width:80px;height:80px}}
+.bigwrap .tgrid{grid-template-columns:repeat(4,1fr)}
+.bigwrap .tgrid:has(>figure:nth-child(5)){grid-template-columns:repeat(3,1fr)}
+.bigwrap .tgrid svg{width:128px;height:128px}
+@media (max-width:700px){.bigwrap .tgrid,.bigwrap .tgrid:has(>figure:nth-child(5)){grid-template-columns:repeat(3,1fr)}.bigwrap .tgrid svg{width:88px;height:88px}}
+/* matching game: room between the columns for the lines; no number badges */
+.match{position:relative;grid-template-columns:76px minmax(0,1fr);column-gap:64px}
+.mlines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:1}
+.mitem.ok::after{content:none}
+.mitem.ok{border-color:var(--pc);box-shadow:0 0 0 2px var(--pc)}
+@media (max-width:700px){.match{column-gap:40px}}
+.here .hpic{background:#e9eecd}
+.here .hpic img{display:block;width:100%;height:100%;object-fit:contain;padding:5px;box-sizing:border-box}
+/* the theme window: header, progress, lesson cards with pictures, the plan piece */
+.theme{text-align:left}
+.thhead{display:flex;gap:14px;align-items:center;margin-bottom:14px}
+.thhead svg{flex:none;background:#f4e9cc;border-radius:14px;padding:8px;box-sizing:content-box}
+.thhead h2{margin:0 0 2px}.thhead p{margin:0;color:var(--f300)}
+.thbar{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}.thbar b{color:var(--gold);font-family:var(--disp)}.thbar span{color:var(--f300);font-size:var(--fs-sm)}
+.theme .prog{margin-bottom:12px}
+.thlist{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.thl{display:flex;align-items:center;gap:12px;background:var(--f900,#16261c);border:2px solid var(--f700);border-radius:12px;padding:6px 12px 6px 6px}
+.thl.on{border-color:#4e9a5e}
+.thimg{flex:none;width:54px;height:54px;border-radius:10px;background:#e9eecd;overflow:hidden}.thimg img{width:100%;height:100%;object-fit:contain;padding:3px;box-sizing:border-box}
+.tht{flex:1;min-width:0}.tht b{display:block}.tht small{color:var(--f300);font-size:var(--fs-xs)}
+.thchip{flex:none;font-size:var(--fs-xs);font-weight:800;padding:3px 10px;border-radius:999px;background:var(--f700);color:var(--f300)}
+.thl.on .thchip{background:#2e6b3c;color:#d9f5df}
+.thpiece{display:flex;gap:10px;align-items:center;background:#e9d6a422;border:1.5px dashed #8a5a2b;border-radius:12px;padding:8px 12px;margin-bottom:14px}.thpiece p{margin:0;font-size:var(--fs-sm);color:var(--f300)}.thpiece svg{flex:none}
+.thsoon{background:var(--f900,#16261c);border:2px dashed var(--f700);border-radius:12px;padding:14px;color:var(--f300);margin-bottom:14px}
+.theme .btn{width:100%}
+.theme .thlist{align-items:stretch}.theme .thl{width:100%;box-sizing:border-box;align-self:stretch}
+/* theme pictures (watercolour icons) in the strip and in the theme window */
+.sp img{grid-row:1/3;width:30px;height:30px;object-fit:contain;opacity:.6;filter:saturate(.6)}
+.sp.part img,.sp.got img{opacity:1;filter:none}
+.sp.soon img{filter:grayscale(1);opacity:.45}
+.thico{flex:none;width:68px;height:68px;border-radius:14px;background:#f4e9cc;display:flex;align-items:center;justify-content:center}
+.thico img{width:56px;height:56px;object-fit:contain}
+@media (max-width:700px){.sp img{grid-row:auto;width:28px;height:28px}}
+/* the star chart in the notebook */
+svg.chart{width:100%;display:block;border-radius:14px;box-shadow:0 6px 18px #0006;margin:4px 0 4px}
+.chartcount{font-size:var(--fs-sm);color:var(--f300);margin:0 0 12px}
+/* chest and secret-note pictures */
+.chestpic{width:150px}.chestpic img{width:100%;display:block}
+.secret .noteimg{float:left;width:52px;margin:0 12px 4px 0;filter:drop-shadow(0 2px 3px #0004)}
+.secret::after{content:"";display:block;clear:both}
+
+.charttip{font-size:var(--fs-sm);color:#ffe27a}
+svg.chart .cl,svg.chart .cn{transition:opacity .35s}
+
+/* notebook: the star atlas as a picture that opens the chart big */
+.atlasthumb{display:flex;align-items:center;gap:12px;width:100%;border:2px solid #c9a45f;background:#0b1630;border-radius:12px;padding:6px;cursor:pointer;color:#ffe27a;font-weight:800;text-align:left;margin-bottom:12px}
+.atlasthumb img{width:120px;height:80px;object-fit:cover;border-radius:8px;flex:none}
+.atlasthumb:hover{border-color:#ffe27a;filter:brightness(1.1)}
+.chartview{position:fixed;inset:0;z-index:60;background:#000c;display:flex;align-items:center;justify-content:center;padding:24px}
+.chartview[hidden]{display:none}
+.chartwrap{position:relative;width:min(1100px,100%);max-height:100%;overflow-y:auto;background:var(--f800);border:2px solid #c9a45f;border-radius:18px;padding:18px 22px}
+.chartwrap h2{margin:0 0 6px;font-family:var(--disp);color:var(--gold)}
+.chartwrap .bigx{top:-14px;right:-14px}
+@media (max-width:700px){.chartview{padding:52px 6px 6px}.chartwrap{padding:12px}.chartwrap .bigx{display:block;top:-46px;right:0}}
+/* notebook: secret notes as scrolls; a tap unrolls the text */
+.tubes{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.tube{position:relative;width:70px;height:70px;border-radius:12px;border:2px solid var(--f700);background:#f4e9cc22;padding:4px;cursor:pointer;transition:transform .15s}
+.tube img{width:100%;height:100%;object-fit:contain}
+.tube:hover{transform:translateY(-2px) rotate(-3deg);border-color:var(--gold)}
+.tube.open{border-color:var(--gold);background:#f4e9cc44}
+.tube .tok{position:absolute;right:-6px;top:-6px;width:22px;height:22px;border-radius:50%;background:#2e8b57;color:#fff;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center}
+#notetext{margin-top:4px}
+/* "find them yourself": the found stars shrink to ordinary little stars until tapped */
+
+/* the star atlas opens as the painted chart alone; the controls sit on the chart inside its gold frame */
+.chartwrap{background:none;border:0;padding:0;width:min(1200px,100%);overflow:visible}
+.chartstage{position:relative}
+.chartstage svg.chart{margin:0;border-radius:14px;box-shadow:0 10px 40px #000a}
+.chartui{position:absolute;left:6%;right:6%;display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;pointer-events:none}
+.chartui>*{pointer-events:auto}
+.chartui.ctop{top:6.5%;justify-content:center;flex-direction:column;gap:2px}
+.chartui.ctop h2{margin:0;font-family:var(--disp);color:#ffe27a;font-size:clamp(16px,2.6vw,28px);text-shadow:0 2px 6px #000}
+.chartui.cbot{bottom:6.5%;right:18%}
+.chartui .charttip{color:#ffe27a;font-size:var(--fs-sm);text-shadow:0 1px 4px #000;text-align:center}
+.chartui .chartcount{color:#cfe0ff;font-size:var(--fs-sm);text-shadow:0 1px 4px #000}
+.chartui .btn{box-shadow:0 3px 10px #0008}
+@media (max-width:700px){.chartview{padding:52px 4px 4px;align-items:center}.chartui{left:5%;right:5%}.chartui.ctop{top:4%}.chartui.cbot{bottom:3%;right:5%}.chartui .btn{font-size:11px;padding:4px 8px;min-height:0}.chartui .chartcount,.chartui .charttip{font-size:10px}}
+.chartui.ctop{align-items:flex-start;right:40%}.chartui .charttip{text-align:left}
+.chartwrap{width:min(1200px,100%,calc((100vh - 60px)*1.48))}
+@media (max-width:700px){.chartui .chartcount{display:none}.chartui .charttip{font-size:11px;padding:3px 8px}}
+.chartui .btn.eyebtn{width:46px;height:46px;min-height:0;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center}@media (max-width:700px){.chartui .btn.eyebtn{width:34px;height:34px}}
+/* star chart: found constellations are plain little stars until you point at them, tap them, or press the eye */
+svg.chart .cg.got{cursor:pointer}
+svg.chart .cg.got .cl,svg.chart .cg.got .cn{opacity:0}
+svg.chart .cg.got circle{r:2.6;fill:#fff;filter:none;transition:r .2s}
+svg.chart.all .cg.got .cl,svg.chart.all .cg.got .cn,svg.chart .cg.got.shown .cl,svg.chart .cg.got.shown .cn{opacity:1}
+svg.chart.all .cg.got circle,svg.chart .cg.got.shown circle{r:3.8}
+@media (hover:hover){svg.chart:not(.game) .cg.got:hover .cl,svg.chart:not(.game) .cg.got:hover .cn{opacity:1}svg.chart:not(.game) .cg.got:hover circle{r:3.8}}
+svg.chart .cg.got.bad .cl{opacity:1}svg.chart .cg.got.bad .cl path{stroke:#ff6b5a}svg.chart .cg.got.bad circle{r:3.8;fill:#ff6b5a}
+.chartui .ghostbtn{background:#0b1630cc;color:#ffe27a;border:2px solid #c9a45f}.chartui .ghostbtn.on{background:#ffe27a;color:#2b1d12}
+.chartui .charttip{font-size:var(--fs-md);background:#0b1630d9;border:1.5px solid #c9a45f;border-radius:10px;padding:6px 12px;color:#f6ecd2}
+.chartui .charttip b{color:#ffe27a}.chartui .charttip.no b{color:#ff9b8a}.chartui .charttip.win{color:#bff0c8}
+.chartui .charttip .gcount{color:#9fc3ff;font-size:var(--fs-xs);margin-left:6px}
+.chartui .charttip .btn{margin-left:8px;vertical-align:middle}
+.chartui.ctop{right:30%}
+.chartui.ctop,.chartui.ctop>*{pointer-events:none}.chartui .charttip .btn{pointer-events:auto}
+/* the notebook title holds the explorer's name, which can be changed right there */
+h2.nbtitle{display:block}
+#nbname{display:inline}
+h2.nbtitle .nbedit{font-size:inherit;color:inherit;font-family:inherit;margin:0;padding:0 2px 0 0;display:inline;line-height:inherit;vertical-align:baseline}
+h2.nbtitle .nbedit span{font-size:.75em}
+h2.nbtitle #nbin{font-size:var(--fs-md);min-width:140px;max-width:220px;padding:4px 10px}
+h2.nbtitle .btn{font-size:var(--fs-sm)}
+h2.nbtitle #nbin{vertical-align:middle;margin-right:6px}
+h2.nbtitle .nbedit span{margin-right:.25em}
+/* hint and game messages sit at the bottom next to the buttons, in the empty corner of the southern sky */
+.chartui.cbot{right:auto;max-width:44%;flex-wrap:nowrap;align-items:flex-end}
+.chartui.cbot .charttip{flex:1;min-width:0;font-size:var(--fs-sm);line-height:1.3;pointer-events:none}
+.chartui.cbot .charttip .btn{pointer-events:auto}
+.chartui.ctop{right:auto}
+@media (max-width:700px){.chartui.cbot{max-width:62%}.chartui.cbot .charttip{font-size:10px;padding:3px 6px}}
+@media (max-width:700px){.chartui.cbot{max-width:54%}}
+.chartui .btn[hidden]{display:none}
+.chartui .charttip[hidden]{display:none}
+/* the game task sits at the top under the title */
+.chartui.ctop .charttip{font-size:var(--fs-md);margin-top:4px;max-width:100%}
+.chartui .chartcount[hidden]{display:none}
+@media (max-width:700px){.chartui.ctop .charttip{font-size:11px}}
+svg.chart .skylab{transition:opacity .3s}
+svg.chart.game .skylab{opacity:0}
+@media (max-width:700px){.chartstage.gameon .ctop h2{display:none}.chartstage.gameon .chartui.ctop{top:3%;right:auto;max-width:70%}}
+@media (max-width:700px){.chartstage.gameon .chartui.ctop{top:auto;bottom:3%;left:21%;max-width:36%}}
+/* step buttons around the hero: a steadier circle and an outline on the letters, so paths and contour lines don't run through them */
+.rg circle{fill-opacity:.86}
+.rg text{paint-order:stroke;stroke:#fbf3de;stroke-width:3px;stroke-linejoin:round}
+.ev .dg.evimg{max-width:300px}
+/* three stars at the end of an area, each with its own meaning */
+.stars3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 6px;text-align:center}
+.star3{display:flex;flex-direction:column;align-items:center;gap:3px;opacity:.75}
+.star3>span{font-size:44px;line-height:1;color:var(--f600)}
+.star3.on{opacity:1}.star3.on>span{color:var(--gold)}
+.star3 b{font-size:15px}.star3 small{font-size:12.5px;line-height:1.3;opacity:.85}
+.ttl.top{margin-bottom:12px}.ttl.top+.lhead{margin-bottom:10px}
+.dgpair{display:flex;flex-direction:column;gap:12px}
+/* areas 4–5 */
+.rg text.l.deg{font-size:10.5px;letter-spacing:-.3px}
+.gatcard{background:#fbf6e6;color:#3b2a1a;border-radius:12px;padding:10px 16px;margin:8px 0;border:2px dashed #b08a4a}
+.gatcard h4{margin:0 0 4px;font-family:Podkova,Georgia,serif}.gatcard ol{margin:0;padding-left:22px;line-height:1.7}.gatcard b{color:#c8432a}
+.fogc{background:linear-gradient(#e9ecef,#d5dbe0);color:#2b3338;border-radius:14px;padding:10px 12px;margin:10px 0;box-shadow:0 0 0 3px #9fb0bb inset}
+.fogc h3{margin:0 0 6px;color:#2b3338}.fogc .mini2{color:#3f4a52;margin:6px 0 0;font-size:13px}
+.fcrow{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.fcdial{width:130px;height:130px;flex:none}
+.fcset{display:flex;flex-direction:column;gap:8px;flex:1;min-width:170px}.fcaz{display:flex;align-items:center;gap:10px}.fcaz b{font-size:26px;min-width:64px;text-align:center;font-family:Podkova,Georgia,serif}
+.fcst{display:flex;gap:6px}.fcst .btn{padding:6px 10px}
+.fogc .btn.ghost{color:#2b3338;border-color:#7d8d97}
+.worder{display:flex;flex-direction:column;gap:8px}.worder .ord{text-align:left;display:flex;gap:10px;align-items:center}
+.worder .onum{display:inline-flex;width:26px;height:26px;border-radius:50%;background:#f2b544;color:#3b2a1a;font-weight:800;align-items:center;justify-content:center;flex:none}
+.worder .onum:empty{background:#e8dcc0}
+
+.riddle{display:flex;gap:12px;align-items:center;background:#fbf6e6;color:#3b2a1a;border-radius:12px;padding:10px 14px;margin:10px 0}.riddle img{width:64px;flex:none}.riddle p{margin:0;font-weight:700}
+
+
+.certwrap{max-width:560px;margin:0 auto}.cert{position:relative;aspect-ratio:864/1152;color:#3b2a1a}.certbg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:6px}
+.certin{position:absolute;inset:12% 14% 13% 14%;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;font-size:clamp(11px,2.4vw,15px)}
+.certin h2{font-family:Podkova,Georgia,serif;font-size:clamp(20px,5vw,32px);color:#8a3a1a;margin:0 0 2px}.cfor{margin:0;font-style:italic}
+.cname{font-family:Podkova,Georgia,serif;font-size:clamp(20px,5.4vw,34px);font-weight:800;margin:0;color:#2c5a20;border-bottom:2px solid #b08a4a;padding:0 16px}
+.cthemes{list-style:none;padding:0;margin:6px 0;width:100%}.cthemes li{display:flex;justify-content:space-between;border-bottom:1px dashed #c9b37e;padding:2px 0}.cst{color:#c79a2a;letter-spacing:1px}
+.cmeta{font-size:.9em;margin:4px 0}.csign{font-style:italic;margin-top:auto}
+@media print{body.printcert>*:not(#modal){display:none!important}body.printcert #modal{position:static!important;background:none!important}body.printcert .mbox{box-shadow:none!important;max-width:none!important;background:none!important}body.printcert .noprint,body.printcert .mx{display:none!important}}
+.fcst{align-items:center}.fcst span{font-weight:800;margin-right:2px}
+
+.certin{inset:15% 17% 14% 17%}
+/* more air in the question header: progress bar, tool buttons, the question */
+.card .prog{margin-bottom:16px}
+.card .qtools{margin:0 0 14px}
+.card h2.q{margin:0 0 14px;line-height:1.3}
+.card h2.q+.vis,.card h2.q+.widget{margin-top:4px}
+.card .opts{margin-top:12px}
+@media (max-width:600px){.cert{aspect-ratio:auto;min-height:128vw}.certin{position:relative;inset:auto;padding:24% 16% 22%;font-size:13px}.certin h2{font-size:22px}.cname{font-size:24px}}
+
+/* campfire: one rhythm for the hub and its pages — tight inside a group, wide between groups (4-px scale) */
+.firepanel{padding:var(--sp-5)}
+@media (max-width:520px){.firepanel{padding:var(--sp-4)}}
+.firepanel .firetop{margin:0 var(--sp-6) var(--sp-4) 0!important}
+.firepanel .fgain{margin:0 0 var(--sp-4)}
+.firepanel .fcards{gap:var(--sp-3);margin:0 0 var(--sp-5)}
+.firepanel .fcard{padding:var(--sp-4);gap:var(--sp-4)}
+.firepanel .fcard small{display:block;margin-top:var(--sp-1);line-height:1.4}
+
+
+.firepanel .mbtns{margin-top:var(--sp-5)}
+.firepanel .who{margin-bottom:var(--sp-4)}
+.firepanel h2{margin:var(--sp-4) 0 var(--sp-3)}
+.firepanel p{margin:0 0 var(--sp-3)}
+.firepanel p.fstory,.firepanel .fstory+p{margin-bottom:var(--sp-5)}
+.firepanel #fback{margin-top:var(--sp-5)}
+.firepanel .fb{margin-top:var(--sp-4);padding:var(--sp-4)}
+.firepanel .fqh{margin:0 0 var(--sp-4)}
+.firepanel #fq .opts{gap:var(--sp-3)}
+/* the done mark sits in its own column, never over the text */
+.firepanel .fcard>span:nth-child(2){flex:1;min-width:0}
+.firepanel .fok{position:static;transform:none;flex:none;margin-left:var(--sp-2)}
+/* the compass lesson: four scenes in a 16-second loop, one per rule; the rule being shown is bright */
+.cmpa .cbody,.cmpa .ccard,.cmpa .cneedle{transform-origin:160px 140px}
+.cmpa .cbody{animation:cbody 16s ease-in-out infinite}
+.cmpa .ccard{animation:ccard 16s ease-in-out infinite}
+.cmpa .cneedle{animation:cneedle 16s ease-in-out infinite}
+.cmpa .cmag{animation:cmag 16s ease-in-out infinite}
+.cmpwrap .cst1{animation:cst1 16s infinite}.cmpwrap .cst2{animation:cst2 16s infinite}.cmpwrap .cst3{animation:cst3 16s infinite}.cmpwrap .cst4{animation:cst4 16s infinite}
+@keyframes cbody{0%,8%{transform:translateY(12px) scaleY(.52) skewX(-12deg)}18%,100%{transform:none}}
+@keyframes ccard{0%,77%{transform:rotate(-55deg)}90%,100%{transform:rotate(0)}}
+@keyframes cneedle{
+ 0%,16%{transform:rotate(-38deg)}20%{transform:rotate(14deg)}23%{transform:rotate(-5deg)}25%,30%{transform:rotate(0)}
+ 36%,42%{transform:rotate(72deg)}46%{transform:rotate(-22deg)}49%{transform:rotate(9deg)}
+ 51%{transform:rotate(-62deg)}55%{transform:rotate(42deg)}59%{transform:rotate(-25deg)}63%{transform:rotate(13deg)}67%{transform:rotate(-5deg)}71%,100%{transform:rotate(0)}}
+@keyframes cmag{0%,27%{transform:translateX(90px);opacity:0}31%{transform:translateX(50px);opacity:1}36%,42%{transform:translateX(0);opacity:1}47%{transform:translateX(90px);opacity:0}100%{transform:translateX(90px);opacity:0}}
+@keyframes cst1{0%,24%{opacity:1}26%,100%{opacity:.4}}
+@keyframes cst2{0%,24%{opacity:.4}26%,49%{opacity:1}51%,100%{opacity:.4}}
+@keyframes cst3{0%,49%{opacity:.4}51%,74%{opacity:1}76%,100%{opacity:.4}}
+@keyframes cst4{0%,74%{opacity:.4}76%,100%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.cmpa *,.csteps li{animation:none!important}.cmpa .cmag{opacity:0}}
+/* room between the keeper's portrait and the tail of the speech bubble */
+.card .lhead,.card .ttl.top+.lhead{margin-bottom:var(--sp-6)}
+/* the compass lesson: the picture and the four rules side by side, the rules wrap below on a narrow panel */
+.cmpwrap{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-4) var(--sp-5)}
+.cmpwrap svg.cmpa{flex:0 0 auto;width:min(260px,100%);height:auto}
+.csteps{flex:1 1 200px;margin:0;padding-left:1.4em;display:flex;flex-direction:column;gap:var(--sp-3);font-size:var(--fs-md);font-weight:800;line-height:1.35;color:var(--f50)}
+.csteps .cst4{color:var(--gold)}
+.bigwrap .csteps{font-size:var(--fs-lg)}
+.bigwrap .card .vis .cmpwrap svg.cmpa{width:min(320px,100%);max-height:none;margin:0}
+.cmpwrap{justify-content:center}
+/* the Earth's field: each little needle swings and settles along its field line */
+.mag .mn{animation:mn 4.5s ease-out 1 both}
+@keyframes mn{0%,6%{transform:rotate(var(--s))}22%{transform:rotate(calc(var(--s) * -.45))}36%{transform:rotate(calc(var(--s) * .2))}48%{transform:rotate(calc(var(--s) * -.08))}58%,100%{transform:rotate(0)}}
+@media (prefers-reduced-motion:reduce){.mag .mn{animation:none}}
+/* the compass scheme stands still; its parts are listed beside it */
+.cmpa.cmpstill .cbody,.cmpa.cmpstill .ccard,.cmpa.cmpstill .cneedle{animation:none}
+.cparts li{color:var(--f50)!important;opacity:1!important;animation:none!important;font-weight:700}
+.cparts li::marker{color:var(--gold);font-weight:800}
+/* in the side panel keep the compass modest so the list fits close by */
+.card .vis .cmpwrap svg.cmpa{width:min(230px,100%)}
+.bigwrap .card .vis .cmpwrap svg.cmpa{width:min(320px,100%)}
+.cmpwrap svg.mag{flex:0 0 auto;width:min(360px,100%);height:auto}
+.maglist{list-style:none;padding-left:0}.maglist li{padding-left:1.2em;position:relative}.maglist li::before{content:"";position:absolute;left:0;top:.5em;width:.55em;height:.55em;border-radius:50%;background:var(--gold)}
+.cparts li::first-letter{text-transform:uppercase}
+/* how a compass works: text beside the picture, the shake button under it */
+.magside{flex:1 1 210px;display:flex;flex-direction:column;gap:var(--sp-4)}
+.maglist{gap:var(--sp-3)}.maglist li{font-weight:600;line-height:1.4}.maglist li b{color:var(--gold);font-weight:800}
+.magshake{align-self:flex-start}
+svg.mag.shake{animation:svshake .5s ease-in-out}
+@keyframes svshake{0%,100%{transform:none}20%{transform:translateX(-6px) rotate(-1deg)}40%{transform:translateX(6px) rotate(1deg)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+.card .vis .cmpwrap svg.cmpa{width:min(270px,100%)}
+.bigwrap .card .vis .cmpwrap svg.cmpa{width:min(370px,100%)}
+/* the shake button sits on the picture, at the top */
+.magpic{position:relative;flex:0 0 auto;width:min(360px,100%)}.magpic svg.mag{width:100%}
+.magpic .magshake{position:absolute;top:8px;left:8px;z-index:1;padding:4px 10px;font-size:var(--fs-xs);box-shadow:0 2px 8px #0008}
+/* the Earth picture takes all the room it can; the list goes beside it only when there is space */
+.magpic{flex:1 1 420px;width:auto;max-width:640px}
+.cmpwrap .magside{flex:1 1 240px}
+/* hemispheres map: in the narrow side panel only the two hemisphere names; everything else in the big window */
+.card .vis .hemimap .hmc{display:none}
+.bigwrap .card .vis .hemimap .hmc{display:inline}
+
+
+
+@keyframes sunN{0%,6%{transform:rotate(90deg)}50%{transform:rotate(180deg)}94%,100%{transform:rotate(270deg)}}
+@keyframes sunS{0%,6%{transform:rotate(90deg)}50%{transform:rotate(0deg)}94%,100%{transform:rotate(-90deg)}}
+@keyframes shad{0%,6%{transform:scaleY(1.25)}50%{transform:scaleY(.55)}94%,100%{transform:scaleY(1.25)}}
+/* orienteering */
+.oricol{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:var(--sp-2) var(--sp-4);background:#fbf6e6;color:#3b2a1a;border-radius:12px;padding:var(--sp-4)}
+.oricol div{display:flex;align-items:center;gap:var(--sp-3);font-weight:700}.oricol i{width:34px;height:24px;border-radius:5px;border:1.5px solid #3b2a1a;flex:none}
+.racebox{background:#f3e8ff;color:#3b1e45;border:2px solid #b23fb5;border-radius:12px;padding:var(--sp-3) var(--sp-4);margin:var(--sp-3) 0}.racebox p{margin:var(--sp-1) 0 var(--sp-3)}
+.racebox .btn.ghost{color:#3b1e45;border-color:#b23fb5}
+.medal{font-size:72px;line-height:1;text-align:center}
+/* the Sun in 3D: hemisphere buttons, the scene{display:flex;flex-direction:column;gap:var(--sp-3);margin-bottom:var(--sp-4)}
+
+
+
+.finpic img{width:100%;border-radius:12px;display:block;margin-bottom:var(--sp-3)}
+/* Glimmer the Firefly speaks */
+.glim{display:flex;gap:var(--sp-3);align-items:flex-start;margin:0 0 var(--sp-3)}.glim p{margin:0;line-height:1.4}
+.gpor{width:48px;height:48px;flex:none;display:inline-block}.gpor>*{width:100%;height:100%;border-radius:50%}
+.gpor.sm{width:42px;height:42px}
+.fogc .glim p{color:#2b3338}
+
+/* "Long shadow, short shadow": the month slider, the clock, tasks, the shadow map and the small globe (SHW in game.js) */
+.shw{display:flex;flex-direction:column;gap:var(--sp-2)}
+.shrow{display:flex;align-items:center;gap:var(--sp-2);flex-wrap:wrap}
+.shic{font-size:20px;width:26px;text-align:center}
+.shdv{flex:1;font-size:20px;color:var(--gold)}
+.shrow .shh{flex:1;min-width:120px;accent-color:var(--gold);height:28px}
+.shsl{padding:0 var(--sp-4) 0 40px}
+.shsl input{width:100%;accent-color:var(--gold);height:28px;margin:0}
+.shmk{position:relative;height:40px;margin:0 8px}
+.shmk button{position:absolute;top:0;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:1px;background:none;border:0;border-top:3px solid rgba(242,181,68,.55);color:var(--f50);font:800 12px/1.1 Nunito,system-ui,sans-serif;padding:3px 2px 0;min-width:26px;cursor:pointer;border-radius:0 0 6px 6px}
+.shmk button i{font-style:normal;font-size:10px;color:var(--gold);min-height:11px}
+.shmk button.key{border-top:5px solid var(--gold);color:var(--gold)}
+.shmk button:hover{background:rgba(242,181,68,.12)}
+.shmk button.on{background:var(--gold);color:var(--gold9)}.shmk button.on i{color:var(--gold9)}
+@media(max-width:480px){.shmk button{font-size:10.5px;min-width:22px;padding:3px 0 0}}
+.shtime{font-weight:800;font-size:var(--fs-sm);color:var(--f50);opacity:.85;padding-left:34px}
+.shtask{background:var(--parch);color:var(--ink);border-radius:12px;padding:var(--sp-3) var(--sp-4);display:flex;flex-direction:column;gap:var(--sp-2)}
+.shq{margin:0;font-weight:800;font-size:16px;line-height:1.35}
+.shq span{display:block;font-size:12px;color:#7a6a55}
+.shtb{display:flex;gap:var(--sp-2);flex-wrap:wrap}
+.shtask .btn.ghost{border-color:#2f6b3c;color:#2f6b3c}
+.shfb{margin:0;font-weight:700;font-size:14px}.shfb.ok{color:#2f7a2a}.shfb.no{color:#b3412b}
+.shseg{display:flex;gap:var(--sp-2);flex-wrap:wrap}
+.shseg button{border:2px solid var(--gold);background:none;color:var(--f50);font:800 13px Nunito,system-ui,sans-serif;border-radius:999px;padding:6px 14px;cursor:pointer}
+.shseg button.on{background:var(--gold);color:var(--gold9)}
+.shmg{display:grid;grid-template-columns:1fr;gap:var(--sp-2)}
+.shmap{width:100%;display:block;border-radius:8px}
+.shgl{display:flex;align-items:center;gap:var(--sp-3);background:#0d1a12;border-radius:10px;padding:var(--sp-2)}
+.shglobe{width:120px;height:120px;flex:none}
+.shgl span{font-weight:800;font-size:13px;color:var(--gold)}
+.bigwrap .shmg{grid-template-columns:1fr 200px;align-items:center}
+.bigwrap .shgl{flex-direction:column;text-align:center}.bigwrap .shglobe{width:180px;height:180px}
+.vis:has(.shw),.vis:has(svg.dg){flex:none}
+
+/* smaller top-bar buttons, bigger logo */
+.tbw{gap:6px;padding:3px 12px}
+.tbtn,.langsw button{font-size:12px;min-height:26px;padding:1px 8px}
+.snd{min-width:32px}
+.logo{height:96px;margin:-8px 0}
+@media (max-width:900px){.logo{height:68px}}
+@media (max-width:520px){.logo{height:60px}}
+/* the stick-and-shadow pictures: two side views in a row, the view from above below them */
+.stk{display:flex;flex-direction:column;gap:var(--sp-3)}
+.stk2{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-3)}
+.stk svg.dg{width:100%;height:auto}
+.bigwrap .card .vis .stk svg.dg{max-height:none}
+/* in the big view the card has more padding: keep the footer's green down to the edge */
+.bigwrap .tfoot{bottom:-24px;margin-bottom:-24px;padding-bottom:24px;box-shadow:0 12px 0 var(--f800)}
+@media (max-width:700px){.bigwrap .tfoot{bottom:-16px;margin-bottom:-16px;padding-bottom:16px}}
+.shhow{margin:0;font-size:14px;line-height:1.4;color:#3b2a1a;background:#efe3c2;border-left:4px solid var(--gold);border-radius:6px;padding:var(--sp-2) var(--sp-3)}
+/* turning the compass dial (or dragging the map) must not select the letters */
+.cgame svg,.cgame svg *{-webkit-user-select:none;user-select:none;touch-action:none;cursor:grab}
+.cgame svg:active{cursor:grabbing}
+svg text{-webkit-user-select:none;user-select:none}
+@keyframes stpulse{0%,100%{r:7;fill:#fff}50%{r:12;fill:#ffe27a}}
+.stgame .stpulse{animation:stpulse 1.2s ease-in-out infinite}
+.fnone{margin:0;padding:var(--sp-3) var(--sp-4);border:1px dashed var(--f600);border-radius:12px;color:var(--f300);font-size:var(--fs-sm)}
+/* small pieces of the plan in the narrow side panel: the map's own place names would be under 10 px, so hide them there (the big view keeps them) */
+.side .pbase text{display:none}
+
+/* the boardwalk route inside the fog compass card */
+.gatmini{background:#fbf6e6;border:2px dashed #b08a4a;border-radius:10px;padding:6px 10px 6px;margin:8px 0 0;color:#3b2a1a}
+.gatmini h4{margin:0 0 2px;font-family:Podkova,Georgia,serif;font-size:15px}
+.gatmini ol{margin:0;padding-left:22px;line-height:1.55;font-size:15px}
+.gatmini li b{color:#c8432a}.gatmini li.done{opacity:.45;text-decoration:line-through}
+.gatmini li.now{background:#f2b544;border-radius:6px;margin-left:-4px;padding-left:4px;font-weight:800}
+.gatmini li.now span{font-weight:600;font-size:13px}
+.gatmini .gmoff{margin:4px 0 0;color:#a2341f;font-weight:700;font-size:14px}.gatmini .gmok{margin:4px 0 0;color:#2e7d4f;font-weight:800}
+/* step buttons 1/2/3: equal squares, the chosen one only changes colour */
+.fcst .btn{width:40px;height:40px;min-width:0;padding:0;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;border:2px solid transparent;line-height:1}
+.fcst .btn.ghost{border-color:#7d8d97}
+.fcdial{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.fcdial .fcrot{transform-origin:80px 80px;transition:transform .45s cubic-bezier(.3,1.4,.5,1)}
+@media (prefers-reduced-motion:reduce){.fcdial .fcrot{transition:none}}
+.secret .gatol{margin:0;padding-left:22px;line-height:1.6}.secret .gatol b{display:inline;margin:0}
+.fogc .fcback{display:block;margin:8px auto 0}
+
+.fneed{margin:8px 0 0;text-align:center;color:#f2b544;font-weight:700}.fneed.shake{animation:fshake .4s}@keyframes fshake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}#fsleep[disabled]{opacity:.5;cursor:not-allowed}
+
+/* campfire panel, tidied: header, task cards with equal round icons and reward chips, night-blue sleep button */
+.firepanel .fhead{margin:0 var(--sp-6) var(--sp-4) 0}.firepanel .fhead .firetop{margin:0!important;font-size:var(--fs-lg)}
+.firepanel .fsub{margin:2px 0 0!important;color:#e9d9b0;font-size:var(--fs-sm)}
+.firepanel .fsec{margin:0 0 var(--sp-3)!important;font-family:var(--disp);font-weight:800;color:#ffe27a;font-size:var(--fs-md)}
+.firepanel .fsec span{font-family:var(--text);font-weight:600;font-size:var(--fs-xs);color:#e9d9b0;margin-left:6px}
+.firepanel .fcard{align-items:center;padding:var(--sp-3) var(--sp-4);border-width:2px;background:linear-gradient(#f8eed6,#f1e2bf)}
+.firepanel .fcard .fico{flex:none;width:48px;height:48px;border-radius:50%;background:#3b2a1a;display:flex;align-items:center;justify-content:center;overflow:hidden;box-shadow:0 0 0 2px #c97424}
+.firepanel .fcard .fico .gpor{width:48px;height:48px}.firepanel .fcard .fico .gpor img,.firepanel .fcard .fico .gpor svg{width:100%;height:100%}
+.firepanel .fcard .fem{font-size:26px;line-height:1}
+.firepanel .fcard .ftx{flex:1;min-width:0}.firepanel .fcard b{font-size:var(--fs-md);line-height:1.2}
+.firepanel .fchip{flex:none;background:#2e5e3e;color:#fff;font-weight:800;font-size:var(--fs-xs);border-radius:999px;padding:4px 10px;white-space:nowrap}
+.firepanel .fcard.done{opacity:.55}
+
+.firepanel .fsleepbtn{background:#1f3557;color:#ffe27a;border:2px solid #ffe27a;font-weight:800}
+.firepanel .fsleepbtn:not([disabled]):hover{background:#284470}
+
+/* scout rank */
+.chip.rank{gap:6px}.chip.rank b{font-family:var(--disp);color:#ffe27a}
+
+.rankup{background:#2e5e3e;color:#fff;border-radius:12px;padding:8px 12px;font-size:var(--fs-md)}.rankup b{color:#ffe27a}
+.crank{margin:-4px 0 8px;font-family:var(--disp);font-weight:800;color:#8a5a2b;font-size:1.15em}
+.plq{flex:none;vertical-align:middle}.chip.rank{display:inline-flex;align-items:center}.rankup,.crank{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.plq{width:auto;filter:drop-shadow(0 1px 2px #0006)}
+
+/* rank ladder in the field notebook */
+.rkrow{display:flex;align-items:flex-start;justify-content:space-between;gap:2px;margin:2px 0 4px;padding:10px 8px 6px;background:#12261b;border-radius:14px}
+.rk{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center;padding:6px 2px;border-radius:10px}
+.rk small{font-size:11px;line-height:1.15;margin-top:4px;color:var(--f300);font-weight:700}
+.rk.rk-got small{color:#e9d9b0}.rk.rk-now{background:#2e5e3e;box-shadow:0 0 0 2px #ffe27a inset}.rk.rk-now small{color:#ffe27a;font-weight:800}
+.rk.rk-next .plq{filter:grayscale(1) brightness(.6);opacity:.55}
+
+
+@media (max-width:520px){.rkrow{padding:8px 4px 4px;gap:0}.rk{padding:5px 1px}.rk .plq{height:36px!important}.rk small{font-size:10px;hyphens:auto;overflow-wrap:anywhere}}
+@media (max-width:520px){.rk small{overflow-wrap:normal;hyphens:none}.rk:not(.rk-now) small{display:none}.rk.rk-now{flex:1.8}}
+/* rank row: no frame, every plaque labelled, labels on one line under the plaques */
+.rk.rk-now{background:none;box-shadow:none}.rk.rk-now .plq{transform:scale(1.12)}
+.rk{justify-content:flex-start}.rk small{display:block;min-height:2.4em}
+@media (max-width:520px){.rk:not(.rk-now) small{display:block}.rk.rk-now{flex:1}.rk small{font-size:9px;overflow-wrap:normal;word-break:normal;hyphens:none}.rk .plq{height:32px!important}}
+.rk.rk-now .plq{transform:none}
+.rk{display:grid;grid-template-rows:58px auto;justify-items:center;align-items:end}.rk .plq{height:52px!important}.rk.rk-now .plq{height:58px!important}
+.rk small{align-self:start}
+@media (max-width:520px){.rkrow{padding:8px 2px 4px}.rk{grid-template-rows:38px auto;padding:4px 0}.rk .plq{height:32px!important}.rk.rk-now .plq{height:38px!important}.rk small{font-size:9px;letter-spacing:-.2px}}
+@media (max-width:520px){.rkrow{gap:4px}.rk small{font-size:8.5px;letter-spacing:-.3px}}
+/* rank row: no arrows, all plaques the same size, labels kept inside their own column */
+.rk.rk-now .plq{height:52px!important}
+.rkrow{gap:6px}.rk{overflow:hidden}.rk small{max-width:100%;overflow-wrap:break-word}
+@media (max-width:520px){.rkrow{gap:3px;padding:8px 4px 4px}.rk .plq,.rk.rk-now .plq{height:32px!important}.rk{grid-template-rows:34px auto}.rk small{font-size:8.5px;letter-spacing:-.3px;overflow-wrap:anywhere}}
+/* narrow phones: two rows of three, so every name fits whole without touching its neighbour */
+@media (max-width:520px){.rkrow{display:grid;grid-template-columns:repeat(3,1fr);row-gap:6px}.rk small{font-size:10px;letter-spacing:0;overflow-wrap:normal}.rk .plq,.rk.rk-now .plq{height:36px!important}.rk{grid-template-rows:38px auto}}
+@media (max-width:520px){.rk{width:100%;justify-items:center;text-align:center;justify-self:stretch}.rk small{text-align:center;justify-self:center}}
+@media (max-width:520px){.rkrow{grid-template-columns:repeat(3,minmax(0,1fr));justify-content:stretch}.rk{flex:none;margin:0;padding:4px 0}}
+.rk{grid-template-columns:minmax(0,1fr);justify-content:center}
+.worder .ord.right .onum{background:#2e8b57;color:#fff}.worder .ord.wrong .onum{background:#c8432a;color:#fff}
+.ordok{margin-top:10px;background:#f4e9cc;color:#2b1d12;border-radius:12px;padding:10px 14px}.ordok ol{margin:4px 0 0;padding-left:22px;line-height:1.5}
+.nbnext{margin:6px 0 12px;font-size:var(--fs-sm);color:#e9d9b0}.nbnext b{color:#ffe27a}
+/* certificate: keep every line inside the paper, above the camp drawing at the bottom */
+.certin{inset:12% 17% 23% 17%;gap:2px;font-size:clamp(10px,2.1vw,13.5px)}
+.certin h2{font-size:clamp(18px,4.4vw,28px)}.cthemes{margin:3px 0}.cthemes li{padding:1px 0}.crank{margin:0 0 4px}.crank .plq{height:28px!important}
+.csign{margin-top:6px}
+@media (max-width:600px){.certin{padding:22% 17% 32%;font-size:12px}}
+/* certificate window: the close cross sits on its own dark circle above the paper; the two buttons are the same size */
+.certwrap{padding-top:30px}.mbox:has(.certwrap) .mx{z-index:3;background:#1f3326;border-radius:50%;width:38px;height:38px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px #c9742488}
+.certwrap .mbtns{display:flex;gap:10px}.certwrap .mbtns .btn{flex:1;min-height:52px;margin:0;box-sizing:border-box;outline-offset:-4px}
+.certin{inset:17% 17% 22% 17%}
+@media (max-width:600px){.certin{padding:30% 17% 31%}}
+
+/* final exam: Treasure Island map with a degree grid */
+.exam h2{margin:0 0 8px}
+
+.exmap{display:block;width:100%;height:auto;cursor:crosshair;border-radius:12px;touch-action:manipulation}
+.exfb{min-height:1.4em;margin:8px 0 0;font-weight:700}.exfb.ok{color:#9be0a8}.exfb.bad{color:#ffb4a2}.exfb .btn{margin-left:8px}
+
+.certwrap .mbtns{margin-top:18px}
+
+
+/* walkable exam map */
+.exwrap{border-radius:12px;overflow:hidden;background:#bfe0ef;border:3px solid #8a5a2b}.exwrap .exmap{cursor:pointer}
+
+
+.excomp{grid-column:2;grid-row:2;display:flex;align-items:center;justify-content:center}.excomp svg{width:44px;height:44px}
+
+
+
+
+/* torn-map puzzle */
+.pzrow{display:block;width:100%;max-width:380px;height:auto;margin:8px auto;background:#3f2f1b;border-radius:8px}
+.pzslot.now{animation:pzblink 1.1s infinite}@keyframes pzblink{50%{stroke-opacity:.15}}
+.pztray{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:12px;margin-top:6px}
+.pzc{padding:0;border:0;background:none;cursor:pointer;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5));transform:rotate(-2deg);transition:transform .15s;width:calc(var(--w) * .36px)}
+.pzc:nth-child(2n){transform:rotate(2deg)}.pzc:nth-child(3n){transform:rotate(-1deg)}.pzc:hover{transform:scale(1.05)}
+.pzc .pzp{width:100%;height:auto;display:block}.pzc.shake{animation:shake .4s}
+@media (min-width:700px){.pzc{width:calc(var(--w) * .45px)}}
+.pzc.sel{outline:4px solid #f2b544;outline-offset:3px;border-radius:4px}.pzslot{cursor:pointer}
+.pzc{touch-action:none;user-select:none;-webkit-user-select:none}.pzc.lift{opacity:.3}
+.pzghost{position:fixed;z-index:9999;pointer-events:none;transform:rotate(-3deg) scale(1.08);filter:drop-shadow(0 10px 14px rgba(0,0,0,.6))}
+.pzslot.over{fill:#6b5230}
+
+.exhow{margin-top:6px}.pzdone{margin-top:8px}
+.exnote{margin:4px 0 8px}.exnote p{font-size:var(--fs-md)}
+
+
+
+
+/* compass of the last challenge */
+.excp{display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap;background:linear-gradient(#f6ecd2,#ead6ae);color:#3b2a1a;border-radius:14px;padding:12px;margin-top:10px;box-shadow:0 0 0 3px #8a5a2b inset}
+.excp .fcdial{width:140px;height:140px}.excp .fcset{min-width:190px;flex:0 1 auto}.excp .btn.ghost{color:#3b2a1a;border-color:#8a5a2b}.excp .fcaz b{color:#3b2a1a}
+.excp .fcst{display:flex;align-items:center;gap:5px;flex-wrap:wrap}.excp .fcst .btn{min-width:36px;padding:6px 0}
+/* the last challenge: map and compass side by side */
+.mbox.exwide{max-width:940px}
+.exbody{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}.exbody .exwrap{flex:1 1 380px;min-width:0}.exbody #excomp{flex:1 1 220px}
+.exbody .excp{margin-top:0}
+@media (min-width:760px){.exbody{flex-wrap:nowrap}.exbody #excomp{flex:0 0 230px}.exbody .excp{flex-direction:column}.exbody .excp .fcset{min-width:0;width:100%;align-items:center}}
+.cmore{text-align:center;margin:14px 0 0;color:#ffd77a;font-weight:700}
+/* the title text next to the logo needs room; on narrower screens it stays for screen readers and search engines only */
+@media (max-width:1439px){.gname{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}}

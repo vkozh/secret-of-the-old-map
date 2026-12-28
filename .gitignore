@@ -1,0 +1,9 @@
+# local test output and editor files
+/tmp/
+*.png.tmp
+__pycache__/
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+node_modules/
